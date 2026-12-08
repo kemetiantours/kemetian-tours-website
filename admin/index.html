@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>KemetianTours Events Admin</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.gstatic.com https://apis.google.com; img-src 'self' data: blob: https:; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://api.github.com; frame-src 'self' https://kemetian-web.firebaseapp.com;">
+	<link rel="icon" href="../img/favicon-32.png">
+	<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+	<!-- LOGIN VIEW -->
+	<section id="login-view" class="login-view">
+		<form id="login-form" class="login-card">
+			<h1>KemetianTours Admin</h1>
+			<p class="subtitle">Sign in to manage events &amp; promo codes</p>
+			<label>Email
+				<input type="email" id="login-email" required autocomplete="username">
+			</label>
+			<label>Password
+				<input type="password" id="login-password" required autocomplete="current-password">
+			</label>
+			<div id="login-error" class="error-text" hidden></div>
+			<button type="submit" id="login-submit">Sign in</button>
+		</form>
+	</section>
+
+	<!-- APP VIEW -->
+	<section id="app-view" class="app-view" hidden>
+		<header class="app-header">
+			<h1>KemetianTours Events Admin</h1>
+			<div class="app-header-right">
+				<span id="user-email"></span>
+				<button id="logout-btn" class="btn-secondary">Sign out</button>
+			</div>
+		</header>
+
+		<nav class="tabs">
+			<button class="tab-btn active" data-tab="events">Events</button>
+			<button class="tab-btn" data-tab="promos">Promo Codes</button>
+			<button class="tab-btn" data-tab="photos">Photos</button>
+			<button class="tab-btn" data-tab="website">Website</button>
+		</nav>
+
+		<!-- EVENTS TAB -->
+		<div id="tab-events" class="tab-panel active">
+			<div class="panel-toolbar">
+				<h2>Events</h2>
+				<div class="toolbar-actions">
+					<button id="gh-settings-btn" class="btn-secondary">GitHub settings</button>
+					<button id="upload-html-btn" class="btn-secondary">&#8679; Upload HTML Event</button>
+					<button id="new-event-btn" class="btn-primary">+ New Event</button>
+				</div>
+			</div>
+			<div id="events-list" class="data-list"></div>
+		</div>
+
+		<!-- PROMOS TAB -->
+		<div id="tab-promos" class="tab-panel">
+			<div class="panel-toolbar">
+				<h2>Promo Codes</h2>
+				<button id="new-promo-btn" class="btn-primary">+ New Promo Code</button>
+			</div>
+			<div id="promos-list" class="data-list"></div>
+		</div>
+
+		<!-- PHOTOS TAB -->
+		<div id="tab-photos" class="tab-panel">
+			<div class="panel-toolbar">
+				<h2>Photos</h2>
+				<select id="photos-group-select">
+					<option value="home">Homepage – Our travellers gallery</option>
+					<option value="giza">Giza</option>
+					<option value="luxor">Luxor</option>
+					<option value="aswan">Aswan</option>
+					<option value="cairo">Cairo</option>
+					<option value="siwa">Siwa</option>
+					<option value="faiyum">Faiyum</option>
+					<option value="dahab">Dahab</option>
+					<option value="white-desert">The White Desert</option>
+				</select>
+			</div>
+			<p class="website-editor-hint" id="photos-hint"></p>
+			<div id="photos-error" class="error-text" hidden></div>
+
+			<section id="photos-cover-block" class="photos-block">
+				<div class="photos-block-head">
+					<div>
+						<h3>Main photo</h3>
+						<p class="modal-hint">Shown on the city's card on the homepage and at the top of its page. Leave empty to keep the current website photo.</p>
+					</div>
+				</div>
+				<div class="photos-cover">
+					<div id="photos-cover-current" class="photos-cover-current"></div>
+					<div class="photos-cover-actions">
+						<div class="upload-row">
+							<input type="file" id="photos-cover-file" accept="image/*">
+							<span id="photos-cover-status" class="upload-status"></span>
+						</div>
+						<button type="button" id="photos-cover-remove" class="btn-danger" hidden>Remove (use website default)</button>
+					</div>
+				</div>
+			</section>
+
+			<section class="photos-block">
+				<div class="photos-block-head">
+					<div>
+						<h3 id="photos-gallery-title">Gallery</h3>
+						<p class="modal-hint">Pick several photos at once. Add a short caption under each one; use the arrows to change the order.</p>
+					</div>
+					<div class="upload-row">
+						<input type="file" id="photos-gallery-files" accept="image/*" multiple>
+						<span id="photos-gallery-status" class="upload-status"></span>
+					</div>
+				</div>
+				<div id="photos-grid" class="photos-grid"></div>
+			</section>
+		</div>
+
+		<!-- WEBSITE EDITOR TAB -->
+		<div id="tab-website" class="tab-panel">
+			<div class="panel-toolbar">
+				<h2>Website Editor</h2>
+				<select id="website-page-select">
+					<option value="index">Home</option>
+					<option value="events">Events</option>
+					<option value="booking">Booking</option>
+					<option value="contact">Contact</option>
+					<option value="terms">Terms</option>
+				</select>
+			</div>
+			<p class="website-editor-hint">Click any element outlined in gold in the preview below to edit it. Save and it goes live on the site right away.</p>
+			<div class="website-editor-layout">
+				<iframe id="website-webview" class="website-webview" title="Website preview"></iframe>
+				<div id="website-edit-panel" class="website-edit-panel" hidden>
+					<h3 id="website-edit-title">Edit text</h3>
+					<textarea id="website-edit-value" rows="6"></textarea>
+					<img id="website-edit-preview" class="image-preview" hidden>
+					<div id="website-edit-upload-row" class="upload-row" hidden>
+						<input type="file" id="website-edit-file" accept="image/*">
+						<span id="website-edit-upload-status" class="upload-status"></span>
+					</div>
+					<label id="website-edit-width-row" class="website-edit-width-row" hidden>
+						Width (e.g. 400px, 100%, or leave blank for default)
+						<input type="text" id="website-edit-width" placeholder="e.g. 400px">
+					</label>
+					<div id="website-edit-error" class="error-text" hidden></div>
+					<div class="modal-actions">
+						<button type="button" class="btn-secondary" id="website-edit-cancel">Cancel</button>
+						<button type="button" class="btn-primary" id="website-edit-save">Save</button>
+					</div>
+				</div>
+				<p id="website-edit-empty" class="website-edit-empty">Click an outlined element in the preview to edit it here.</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- EVENT FORM MODAL -->
+	<div id="event-modal" class="modal-overlay" hidden>
+		<form id="event-form" class="modal-card">
+			<h2 id="event-modal-title">New Event</h2>
+			<input type="hidden" id="event-id">
+			<label>Title
+				<input type="text" id="event-title" required>
+			</label>
+			<label>Description
+				<textarea id="event-description" rows="3"></textarea>
+			</label>
+			<div class="form-row">
+				<label>Date &amp; time
+					<input type="datetime-local" id="event-start" required>
+				</label>
+				<label>Location
+					<input type="text" id="event-location">
+				</label>
+			</div>
+			<div class="form-row">
+				<label>Price (USD)
+					<input type="number" id="event-price" min="0" step="0.01" required>
+				</label>
+				<label>Capacity
+					<input type="number" id="event-capacity" min="0" step="1">
+				</label>
+			</div>
+			<label>Cover image
+				<input type="text" id="event-image" placeholder="Upload a photo below, or paste an image URL here">
+			</label>
+			<div class="upload-row">
+				<input type="file" id="event-image-file" accept="image/*">
+				<span id="event-image-status" class="upload-status"></span>
+			</div>
+			<img id="event-image-preview" class="image-preview" hidden>
+			<div class="days-block">
+				<div class="days-block-header">
+					<span>Itinerary days (each becomes its own section on the detail page)</span>
+					<button type="button" class="btn-secondary" id="event-add-day-btn">+ Add Day</button>
+				</div>
+				<div id="event-days-list"></div>
+			</div>
+			<label>Important Remarks (one line per point, shown at the very end of the detail page)
+				<textarea id="event-remarks" rows="3" placeholder="Passport must be valid for 6 months&#10;Comfortable walking shoes recommended&#10;Prices may change based on group size"></textarea>
+			</label>
+			<label class="checkbox-label">
+				<input type="checkbox" id="event-active" checked>
+				Active (visible on the events page)
+			</label>
+			<div id="event-form-error" class="error-text" hidden></div>
+			<div class="modal-actions">
+				<button type="button" class="btn-secondary" id="event-cancel-btn">Cancel</button>
+				<button type="submit" class="btn-primary">Save Event</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- HTML EVENT MODAL -->
+	<div id="html-modal" class="modal-overlay" hidden>
+		<form id="html-form" class="modal-card">
+			<h2 id="html-modal-title">Upload HTML Event</h2>
+			<p class="modal-hint">The HTML file is published on the website as its own page, and a card for it is added to the Events page.</p>
+			<input type="hidden" id="html-event-id">
+			<label>HTML file
+				<input type="file" id="html-file" accept=".html,.htm,text/html">
+			</label>
+			<span id="html-file-status" class="upload-status"></span>
+			<label>Page link
+				<div class="slug-row"><span>kemetiantours.com/</span><input type="text" id="html-slug" required placeholder="egypt-2027"></div>
+			</label>
+			<label>Title (shown on the Events page card)
+				<input type="text" id="html-title" required>
+			</label>
+			<label>Short description
+				<textarea id="html-description" rows="2"></textarea>
+			</label>
+			<div class="form-row">
+				<label>Start date
+					<input type="datetime-local" id="html-start" required>
+				</label>
+				<label>Location
+					<input type="text" id="html-location" placeholder="Cairo · Luxor · Aswan">
+				</label>
+			</div>
+			<label>Price on the card (USD, "from" price)
+				<input type="number" id="html-price" min="0" step="0.01" required>
+			</label>
+			<label>Card image
+				<input type="text" id="html-image" placeholder="Upload a photo below, or paste an image URL here">
+			</label>
+			<div class="upload-row">
+				<input type="file" id="html-image-file" accept="image/*">
+				<span id="html-image-status" class="upload-status"></span>
+			</div>
+			<img id="html-image-preview" class="image-preview" hidden>
+			<label class="checkbox-label">
+				<input type="checkbox" id="html-active" checked>
+				Active (visible on the events page)
+			</label>
+			<div id="html-form-error" class="error-text" hidden></div>
+			<div id="html-form-progress" class="progress-text" hidden></div>
+			<div class="modal-actions">
+				<button type="button" class="btn-secondary" id="html-cancel-btn">Cancel</button>
+				<button type="submit" class="btn-primary" id="html-submit-btn">Publish</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- GITHUB SETTINGS MODAL -->
+	<div id="gh-modal" class="modal-overlay" hidden>
+		<form id="gh-form" class="modal-card">
+			<h2>GitHub settings</h2>
+			<p class="modal-hint">Needed once, to publish HTML event pages to <b id="gh-repo-name">the website repo</b>. Create a <b>fine-grained token</b> on GitHub (Settings &rarr; Developer settings &rarr; Fine-grained tokens) with access to this repository only and <b>Contents: Read and write</b>. It's saved in this browser only, so each device needs it once. Don't save it on a shared computer.</p>
+			<p id="gh-status-line" class="modal-hint"></p>
+			<label>GitHub token
+				<input type="password" id="gh-token" autocomplete="off" placeholder="github_pat_...">
+			</label>
+			<div id="gh-form-error" class="error-text" hidden></div>
+			<div class="modal-actions">
+				<button type="button" class="btn-danger" id="gh-clear-btn">Remove token</button>
+				<button type="button" class="btn-secondary" id="gh-cancel-btn">Close</button>
+				<button type="submit" class="btn-primary" id="gh-save-btn">Save token</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- PROMO FORM MODAL -->
+	<div id="promo-modal" class="modal-overlay" hidden>
+		<form id="promo-form" class="modal-card">
+			<h2 id="promo-modal-title">New Promo Code</h2>
+			<input type="hidden" id="promo-id">
+			<label>Code
+				<input type="text" id="promo-code" required style="text-transform:uppercase">
+			</label>
+			<div class="form-row">
+				<label>Discount type
+					<select id="promo-type">
+						<option value="percent">Percent (%)</option>
+						<option value="fixed">Fixed amount ($)</option>
+					</select>
+				</label>
+				<label>Discount value
+					<input type="number" id="promo-value" min="0" step="0.01" required>
+				</label>
+			</div>
+			<div class="form-row">
+				<label>Expires on (optional)
+					<input type="date" id="promo-expires">
+				</label>
+				<label>Usage limit (optional)
+					<input type="number" id="promo-limit" min="0" step="1">
+				</label>
+			</div>
+			<label class="checkbox-label">
+				<input type="checkbox" id="promo-active" checked>
+				Active
+			</label>
+			<div id="promo-form-error" class="error-text" hidden></div>
+			<div class="modal-actions">
+				<button type="button" class="btn-secondary" id="promo-cancel-btn">Cancel</button>
+				<button type="submit" class="btn-primary">Save Code</button>
+			</div>
+		</form>
+	</div>
+
+	<script type="module" src="renderer.js"></script>
+</body>
+</html>
