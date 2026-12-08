@@ -440,3 +440,6 @@ button { font-family: inherit; cursor: pointer; }
   .website-webview { height: 70vh; }
   .modal-card { width: calc(100vw - 24px); max-height: 92vh; overflow-y: auto; }
 }
+
+.link-btn{background:none;border:0;color:#888;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:6px;margin-top:4px}
+.forgot-msg{font-size:.85rem;color:#555;margin:6px 0 0;text-align:center}

@@ -15,7 +15,7 @@ import {
   getDocs, orderBy, query, Timestamp, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js";
 import {
-  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 // Images are stored directly in your Firestore database as compressed WebP
 // data URLs - no Firebase Storage (and no paid plan) required. Each photo is
@@ -181,6 +181,16 @@ const promoForm = document.getElementById("promo-form");
 const promoFormError = document.getElementById("promo-form-error");
 
 // ---------- Auth ----------
+document.getElementById("forgot-btn").addEventListener("click", async () => {
+  const email = document.getElementById("login-email").value.trim();
+  const msg = document.getElementById("forgot-msg");
+  loginError.hidden = true;
+  if (!email) { msg.textContent = "Type your admin email above first, then tap this again."; msg.hidden = false; return; }
+  try { await sendPasswordResetEmail(auth, email); } catch (err) { if (err && err.code === "auth/invalid-email") { msg.textContent = "That email address isn't valid."; msg.hidden = false; return; } }
+  msg.textContent = "If " + email + " is the admin account, a reset link is on its way. Check the inbox and spam.";
+  msg.hidden = false;
+});
+
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   loginError.hidden = true;
