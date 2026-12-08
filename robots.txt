@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /quotation/
 
 Sitemap: https://kemetiantours.com/sitemap.xml
