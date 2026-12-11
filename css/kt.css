@@ -87,7 +87,7 @@ section{padding:110px 0}
 .feats{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
 .feat{display:flex;gap:14px}
 .feat i{width:44px;height:44px;flex:none;border-radius:50%;background:var(--sand-2);color:var(--gold-2);display:grid;place-items:center}
-.feat h4{font-size:1rem;font-weight:600;margin-bottom:2px}
+.feat h3,.feat h4{font-family:var(--sans);font-variant-numeric:normal;line-height:1.6;letter-spacing:normal;font-size:1rem;font-weight:600;margin-bottom:2px}
 .feat p{font-size:.9rem;color:var(--muted)}
 
 /* destinations */
