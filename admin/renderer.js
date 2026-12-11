@@ -564,7 +564,6 @@ document.getElementById("promo-cancel-btn").addEventListener("click", () => { pr
 
 promoForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  console.log("[promo-form] submit fired");
   promoFormError.hidden = true;
 
   const existingId = document.getElementById("promo-id").value;
@@ -585,7 +584,6 @@ promoForm.addEventListener("submit", async (e) => {
     updatedAt: serverTimestamp()
   };
 
-  console.log("[promo-form] saving...", { existingId, code, payload });
   try {
     if (existingId) {
       await updateDoc(doc(db, "promoCodes", existingId), payload);
@@ -594,7 +592,6 @@ promoForm.addEventListener("submit", async (e) => {
       payload.createdAt = serverTimestamp();
       await setDocSafe(code, payload);
     }
-    console.log("[promo-form] saved ok");
     promoModal.hidden = true;
     loadPromos();
   } catch (err) {
